@@ -243,7 +243,7 @@ body{font-size:16px}
   <dl id="writers">
     <dt><button data-writer="0" aria-pressed="true">The composer inside TAKE</button></dt><dd>Plays from the genre book the moment you ask. It isn't AI, and it's what you've been listening to on this page.</dd><dd class="out"><strong>Nothing leaves your computer</strong></dd>
     <dt><button data-writer="1" aria-pressed="false">A music model on your own machine</button></dt><dd>Real AI that listens to the notes already in the song. You download it once, about 0.75 GB, and a whole song takes it a few minutes.</dd><dd class="out"><strong>Nothing leaves your computer</strong></dd>
-    <dt><button data-writer="2" aria-pressed="false">Gemini</button></dt><dd>Reads whole sentences, so you can describe a feeling instead of a genre. It uses your own key, and Google may charge you for it.</dd><dd class="out"><strong>Your words and the song's notes go to Google</strong>Never your recordings. It stays off until you pick it.</dd>
+    <dt><button data-writer="2" aria-pressed="false">A music-theory model</button></dt><dd>Trained on music theory, so it writes from how chords, keys and rhythm work together. It reads whole sentences, so you can describe a feeling instead of a genre. It runs online.</dd><dd class="out"><strong>Your words and the song's notes go online</strong>Never your recordings. It stays off until you pick it.</dd>
   </dl>
   <div class="trip" id="trip" aria-live="polite"></div>
 </section>
@@ -406,8 +406,8 @@ function trip() {
   const bands = ROLES.map((r, i) => `var(--${r}) ${i / ROLES.length * 100}% ${(i + 1) / ROLES.length * 100}%`).join(',');
   const notes = `<div class="tok notes${anim}" style="background:linear-gradient(90deg,${bands})">${count} notes<small>the takes you've picked, ${ROLES.length} parts</small></div>`;
   const rec = `<div class="tok rec">Your recordings<small>the vocal you'd sing over it</small></div>`;
-  $('#trip').innerHTML = `<div class="home"><h3>This computer</h3>${away ? '' : said + notes}${rec}</div><div class="away"><h3>Google</h3>${away ? said + notes : ''}</div>
-    <p class="trip-say">${away ? 'With Gemini writing, these two go to Google. The recordings never do.' : writer ? 'The model reads the notes where they are. Nothing crosses over.' : 'The composer never needed a connection. Nothing crosses over.'}</p>`;
+  $('#trip').innerHTML = `<div class="home"><h3>This computer</h3>${away ? '' : said + notes}${rec}</div><div class="away"><h3>Online</h3>${away ? said + notes : ''}</div>
+    <p class="trip-say">${away ? 'With the music-theory model writing, these two go online. The recordings never do.' : writer ? 'The model reads the notes where they are. Nothing crosses over.' : 'The composer never needed a connection. Nothing crosses over.'}</p>`;
 }
 $('#writers').addEventListener('click', e => {
   const b = e.target.closest('[data-writer]'); if (!b) return;
