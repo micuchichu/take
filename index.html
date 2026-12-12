@@ -107,8 +107,16 @@ h1{font-size:clamp(45px,7.5vw,118px);max-width:15ch}
 .tabs button[aria-selected=true]{background:#524f45;color:var(--text)}
 .show{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .show p{font-size:clamp(19px,1.8vw,25px);line-height:1.4;max-width:40em;min-height:2.8em}
-.pic{border-radius:14px;border:1px solid var(--rule);background:var(--lane);overflow:hidden}
-.pic img{display:block;width:100%;height:auto;aspect-ratio:1360/850}
+.pic{border-radius:14px;border:1px solid var(--rule);background:var(--lane);overflow:hidden;position:relative;aspect-ratio:1360/850}
+/* The screenshot sits faded behind; only the panel this tab is about stays lit */
+.stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1360/850;transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.frame{position:absolute;inset:0;opacity:0;transition:opacity .5s ease}
+.frame.on{opacity:1}
+.frame img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.frame .base{opacity:.2;filter:saturate(.35) blur(1.5px)}
+.frame .lit{clip-path:inset(50% 50% 50% 50% round 10px);transition:clip-path .7s cubic-bezier(.2,.7,.2,1)}
+.ring{position:absolute;border:2px solid var(--go);border-radius:10px;pointer-events:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--go) 16%,transparent);transition:left .7s cubic-bezier(.2,.7,.2,1),top .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1),height .7s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.ring.gone{opacity:0}
 
 /* Who writes */
 .who{background:var(--cream);color:var(--ink);padding:clamp(56px,8vw,130px) var(--gut)}
@@ -175,7 +183,7 @@ body{font-size:16px}
 .row{grid-template-columns:104px minmax(0,1fr)}.head{padding:8px 4px 4px 12px}.head em{display:none}
 .lane{padding-right:0}.region{border-radius:7px 0 0 7px;height:80px}
 .ask{grid-template-columns:minmax(0,1fr)}.end .copy{margin-left:0}
-.pic img{aspect-ratio:1;object-fit:cover;object-position:48% 100%;transform:scale(1.7);transform-origin:20% 100%}
+.pic{aspect-ratio:4/3}.ring{border-width:1.5px}
 .keep{padding:0 14px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -235,7 +243,7 @@ body{font-size:16px}
 <section class="studio">
   <h2>You can also just sing into it.</h2>
   <div class="tabs" role="tablist" id="tabs" aria-label="Parts of the studio"></div>
-  <div class="show" role="tabpanel" id="panel"><p id="blurb"></p><div class="pic"><img id="shot" width="1360" height="850" alt=""></div></div>
+  <div class="show" role="tabpanel" id="panel"><p id="blurb"></p><div class="pic"><div class="stage" id="stage" role="img"></div></div></div>
 </section>
 
 <section class="who">
@@ -389,8 +397,37 @@ function focus(b) { for (const k of ['hear', 'keep', 'mute', 'solo']) if (b.data
 /* ---- the studio ---- */
 function show(i) {
   $('#tabs').innerHTML = SHOTS.map((s, k) => `<button role="tab" data-shot="${k}" aria-selected="${k === i}" tabindex="${k === i ? 0 : -1}">${s[0]}</button>`).join('');
-  $('#blurb').textContent = SHOTS[i][2]; $('#shot').src = `img/${SHOTS[i][1]}.png`; $('#shot').alt = SHOTS[i][3];
+  $('#blurb').textContent = SHOTS[i][2]; focusOn(i);
 }
+// The part of each screenshot that differs from the others, as x, y, width, height of the image.
+const FOCUS = { takes: [[.186, .583, .808, .386]], mixer: [[.186, .638, .808, .331]], grid: [[.186, .583, .808, .386]],
+  leads: [[.186, .481, .581, .487], [.773, .086, .221, .883]], fades: [[.186, .638, .808, .331]] };
+const rects = i => { const f = FOCUS[SHOTS[i][1]]; return [f[0], f[1] || f[0]]; };
+const inset = ([x, y, w, h]) => `inset(${y * 100}% ${(1 - x - w) * 100}% ${(1 - y - h) * 100}% ${x * 100}% round 10px)`;
+let shotNow = -1;
+function focusOn(i) {
+  const st = $('#stage');
+  if (!st.children.length) st.innerHTML = SHOTS.map(s => `<div class="frame"><img class="base" src="img/${s[1]}.png" alt=""><img class="lit" src="img/${s[1]}.png" alt=""><img class="lit" src="img/${s[1]}.png" alt=""></div>`).join('') + '<div class="ring"></div><div class="ring"></div>';
+  const frames = [...st.querySelectorAll('.frame')], from = shotNow < 0 ? null : rects(shotNow), to = rects(i), lits = [...frames[i].querySelectorAll('.lit')];
+  // start the new frame's light where the old one was, then let it travel
+  lits.forEach((l, k) => { l.style.transition = 'none'; l.style.clipPath = inset(from ? from[k] : to[k]); });
+  frames[i].offsetWidth;
+  lits.forEach((l, k) => { l.style.transition = ''; l.style.clipPath = inset(to[k]); });
+  frames.forEach((f, k) => f.classList.toggle('on', k === i));
+  st.querySelectorAll('.ring').forEach((r, k) => { const [x, y, w, h] = to[k]; Object.assign(r.style, { left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: h * 100 + '%' }); r.classList.toggle('gone', k === 1 && to[1] === to[0]); });
+  st.setAttribute('aria-label', SHOTS[i][3]);
+  shotNow = i; zoom();
+}
+// On a phone the whole screenshot is too small to read, so move in on the lit panel.
+function zoom() {
+  const st = $('#stage'), pic = st.parentNode;
+  if (shotNow < 0 || !matchMedia('(max-width:600px)').matches) { st.style.transform = ''; return; }
+  const W = pic.clientWidth, H = pic.clientHeight, SH = W * 850 / 1360, [x, y, w, h] = rects(shotNow)[0];
+  const k = Math.min(H / (h * SH) * .95, 2.6);   // fill the height; a wide panel is read from its left edge
+  const tx = Math.min(0, Math.max(W - W * k, 8 - x * W * k)), ty = Math.min(0, Math.max(H - SH * k, H / 2 - (y + h / 2) * SH * k));
+  st.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+}
+addEventListener('resize', zoom);
 $('#tabs').addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!n) return; const i = $$('#tabs button').findIndex(b => b.getAttribute('aria-selected') === 'true'), k = (i + n + SHOTS.length) % SHOTS.length; show(k); $$('#tabs button')[k].focus(); });
 
 const dl = $('#dl');
