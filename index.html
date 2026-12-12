@@ -102,7 +102,8 @@ h1{font-size:clamp(45px,7.5vw,118px);max-width:15ch}
 /* The studio */
 .studio{padding:clamp(70px,10vw,160px) var(--gut) clamp(50px,7vw,110px)}
 .studio h2{max-width:15ch}
-.tabs{display:flex;gap:4px;margin:clamp(26px,3.4vw,50px) 0 18px;overflow-x:auto;padding:4px;background:#1a1915;border-radius:12px;width:max-content;max-width:100%;scrollbar-width:none}
+.tabs{display:flex;gap:4px;margin:18px 0 0;overflow-x:auto;padding:4px;background:#1a1915;border-radius:12px;width:max-content;max-width:100%;scrollbar-width:none;position:sticky;bottom:16px;z-index:5;box-shadow:0 0 0 1px var(--rule),0 10px 30px rgba(0,0,0,.55)}
+.studio .show{margin-top:clamp(26px,3.4vw,50px)}
 .tabs button{flex:none;padding:0 16px;color:var(--dim)}
 .tabs button[aria-selected=true]{background:#524f45;color:var(--text)}
 .show{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
@@ -242,8 +243,8 @@ body{font-size:16px}
 
 <section class="studio">
   <h2>You can also just sing into it.</h2>
-  <div class="tabs" role="tablist" id="tabs" aria-label="Parts of the studio"></div>
   <div class="show" role="tabpanel" id="panel"><p id="blurb"></p><div class="pic"><div class="stage" id="stage" role="img"></div></div></div>
+  <div class="tabs" role="tablist" id="tabs" aria-label="Parts of the studio"></div>
 </section>
 
 <section class="who">
