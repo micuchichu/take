@@ -107,13 +107,13 @@ h1{font-size:clamp(45px,7.5vw,118px);max-width:15ch}
 .tabs button[aria-selected=true]{background:#524f45;color:var(--text)}
 .show{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .show p{font-size:clamp(19px,1.8vw,25px);line-height:1.4;max-width:40em;min-height:2.8em}
-.pic{border-radius:14px;border:1px solid var(--rule);background:var(--lane);overflow:hidden;position:relative;aspect-ratio:1360/850}
+.pic{border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1360/850}
 /* The screenshot sits faded behind; only the panel this tab is about stays lit */
 .stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1360/850;transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .frame{position:absolute;inset:0;opacity:0;transition:opacity .5s ease}
 .frame.on{opacity:1}
 .frame img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.frame .base{opacity:.2;filter:saturate(.35) blur(1.5px)}
+.frame .base{opacity:.17;filter:saturate(.3) blur(2px);-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 55%,#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 55%,#000 35%,transparent 100%)}
 .frame .lit{clip-path:inset(50% 50% 50% 50% round 10px);transition:clip-path .7s cubic-bezier(.2,.7,.2,1)}
 .ring{position:absolute;border:2px solid var(--go);border-radius:10px;pointer-events:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--go) 16%,transparent);transition:left .7s cubic-bezier(.2,.7,.2,1),top .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1),height .7s cubic-bezier(.2,.7,.2,1),opacity .4s}
 .ring.gone{opacity:0}
