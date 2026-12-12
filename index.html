@@ -118,6 +118,33 @@ h1{font-size:clamp(45px,7.5vw,118px);max-width:15ch}
 .who dt{font-weight:600;font-size:clamp(22px,2.4vw,34px);line-height:1.1;letter-spacing:-.02em}
 .who dd:last-of-type,.who .out{font-size:16px;color:#4f4a3c}
 .who .out strong{display:block;color:var(--ink);font-weight:600;font-size:17px}
+.who dt button{font:inherit;letter-spacing:inherit;line-height:inherit;text-align:left;padding:0;min-height:44px;display:flex;gap:14px;align-items:flex-start;border-radius:6px}
+.who dt button::before{content:"";flex:none;width:.62em;height:.62em;margin-top:.22em;border-radius:50%;border:2px solid var(--ink)}
+.who dt button[aria-pressed=true]::before{background:var(--go);border-color:var(--go);box-shadow:0 0 0 2px var(--ink)}
+.who .dim{opacity:.42;transition:opacity .25s}
+.who dt,.who dd{transition:opacity .25s}
+.trip{margin-top:clamp(30px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.trip>div{border-radius:14px;padding:14px 14px 18px;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.trip .home{background:var(--ink);color:var(--text)}
+.trip .away{border:2px dashed var(--ink);color:var(--ink)}
+.trip h3{font:500 14px/1.3 var(--mono);margin:0 0 4px;color:inherit;opacity:.7}
+.tok{border-radius:7px;padding:9px 12px;font-size:16px;line-height:1.3;background:var(--cream);color:var(--ink)}
+.tok.notes{background:linear-gradient(90deg,var(--drums) 0 25%,var(--bass) 0 50%,var(--keys) 0 75%,var(--lead) 0)}
+.tok.rec{background:var(--raise);color:var(--text)}
+.tok small{display:block;font-size:13px;opacity:.75}
+.tok.arrive{animation:arrive .4s ease-out}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}}
+.trip-say{grid-column:1/-1;font-size:16px;color:#4f4a3c;margin-top:4px}
+
+/* A keyboard you can try in the answer about keyboards */
+.kb{display:flex;gap:4px;margin-top:16px;touch-action:manipulation}
+.kb button{flex:1;min-height:92px;background:var(--pane);border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:9px 2px 8px;font:500 13px/1 var(--mono);color:var(--dim);user-select:none;-webkit-user-select:none}
+.kb button b{font-weight:500;color:var(--text);font-size:15px}
+.kb button.hit{background:var(--keys);color:var(--ink)}
+.kb button.hit b{color:var(--ink)}
+.kb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:8px;font-size:14px;color:var(--dim)}
+.kb-foot button{font-size:14px;min-height:44px;padding:0 12px;background:#1a1915;color:var(--text)}
+.end .copy{display:inline-grid;place-items:center;min-height:60px;padding:0 22px;border-radius:12px;font-size:17px;border:2px solid var(--ink);margin:0 0 20px 8px;color:var(--ink)}
 
 /* Asked */
 .ask{padding:clamp(56px,8vw,130px) var(--gut);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(28px,6vw,110px)}
@@ -140,13 +167,14 @@ footer p{max-width:60em}
 .part.keys .takes{grid-template-columns:minmax(0,1fr)}
 .who dl{grid-template-columns:minmax(0,1fr)}
 .who dd{border:0;padding:0 0 10px}.who dt{padding-bottom:10px}.who .out{padding-bottom:30px}
+.trip{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
 body{font-size:16px}
 .bar{gap:10px;padding-left:14px}.bar .said{display:none}.bar .lcd{margin-left:auto;padding:4px 12px 5px}.get{padding:0 14px}
 .row{grid-template-columns:104px minmax(0,1fr)}.head{padding:8px 4px 4px 12px}.head em{display:none}
 .lane{padding-right:0}.region{border-radius:7px 0 0 7px;height:80px}
-.ask{grid-template-columns:minmax(0,1fr)}
+.ask{grid-template-columns:minmax(0,1fr)}.end .copy{margin-left:0}
 .pic img{aspect-ratio:1;object-fit:cover;object-position:48% 100%;transform:scale(1.7);transform-origin:20% 100%}
 .keep{padding:0 14px}
 }
@@ -212,17 +240,20 @@ body{font-size:16px}
 
 <section class="who">
   <h2>You choose who does the writing.</h2>
-  <dl>
-    <dt>The composer inside TAKE</dt><dd>Plays from the genre book the moment you ask. It isn't AI, and it's what you've been listening to on this page.</dd><dd class="out"><strong>Nothing leaves your computer</strong></dd>
-    <dt>A music model on your own machine</dt><dd>Real AI that listens to the notes already in the song. You download it once, about 0.75 GB, and a whole song takes it a few minutes.</dd><dd class="out"><strong>Nothing leaves your computer</strong></dd>
-    <dt>Gemini</dt><dd>Reads whole sentences, so you can describe a feeling instead of a genre. It uses your own key, and Google may charge you for it.</dd><dd class="out"><strong>Your words and the song's notes go to Google</strong>Never your recordings. It stays off until you pick it.</dd>
+  <dl id="writers">
+    <dt><button data-writer="0" aria-pressed="true">The composer inside TAKE</button></dt><dd>Plays from the genre book the moment you ask. It isn't AI, and it's what you've been listening to on this page.</dd><dd class="out"><strong>Nothing leaves your computer</strong></dd>
+    <dt><button data-writer="1" aria-pressed="false">A music model on your own machine</button></dt><dd>Real AI that listens to the notes already in the song. You download it once, about 0.75 GB, and a whole song takes it a few minutes.</dd><dd class="out"><strong>Nothing leaves your computer</strong></dd>
+    <dt><button data-writer="2" aria-pressed="false">Gemini</button></dt><dd>Reads whole sentences, so you can describe a feeling instead of a genre. It uses your own key, and Google may charge you for it.</dd><dd class="out"><strong>Your words and the song's notes go to Google</strong>Never your recordings. It stays off until you pick it.</dd>
   </dl>
+  <div class="trip" id="trip" aria-live="polite"></div>
 </section>
 
 <section class="ask">
   <div><h3>Does it sing?</h3><p>No. It writes notes for instruments. The vocal is your job, and there's a take folder waiting for it.</p></div>
   <div><h3>Will my plugins work?</h3><p>VST3 instruments and effects, yes, each in its own window. The older VST2 format, no. TAKE opens every new plugin in a separate process first, so one that crashes there doesn't cost you your song.</p></div>
-  <div><h3>Can I play it from a keyboard?</h3><p>Plug in a USB piano and it plays the selected track. Pedal, pitch bend and mod wheel included, and you can assign your hardware knobs.</p></div>
+  <div><h3>Can I play it from a keyboard?</h3><p>Plug in a USB piano and it plays the selected track. Pedal, pitch bend and mod wheel included, and you can assign your hardware knobs.</p>
+    <div class="kb" id="kb" aria-label="A keyboard in the song's key"></div>
+    <div class="kb-foot"><span id="kbsay"></span><button id="midi" hidden>Use my USB keyboard here</button></div></div>
   <div><h3>What comes out?</h3><p>A 24-bit WAV of the mix, an instrumental, an a cappella, separate stems, or MIDI. It measures loudness before you send anything off.</p></div>
   <div><h3>Is there a Mac version?</h3><p>Not one you can download yet. Today it's Windows, 64-bit.</p></div>
   <div><h3>What if I hate both takes?</h3><p>Press “Two more”. Or write the part yourself: there's a piano roll, a step sequencer and a sampler, and none of them will offer an opinion.</p></div>
@@ -231,7 +262,7 @@ body{font-size:16px}
 <section class="end" id="get">
   <h2>Go and turn something down.</h2>
   <div>
-    <a class="dl" id="dl">Download for Windows</a>
+    <a class="dl" id="dl">Download for Windows</a><button class="copy" id="copy" hidden>Copy the link for your PC</button>
     <p id="dlnote"></p>
   </div>
 </section>
@@ -326,6 +357,7 @@ function draw() {
   });
   const all = ROLES.length, n = ROLES.filter(r => kept[r]).length;
   $('#verdict').textContent = n === all ? `You just turned down ${UP[all]} takes.` : n ? `${UP[all - n][0].toUpperCase() + UP[all - n].slice(1)} ${all - n === 1 ? 'part is' : 'parts are'} still undecided.` : 'You haven\'t kept anything yet.';
+  trip(); keyboard();
   $('#count').textContent = n === all ? 'That loop is yours. The same sentence could have gone ' + (all === 4 ? 'sixteen' : 'eight') + ' ways from here, and in the app each part would now be a region you can move, edit or throw out.' : 'Go back up and press Keep on the take you\'d rather have. In the app you could walk away now and your song would be exactly as it was.';
 }
 
@@ -364,6 +396,82 @@ $('#tabs').addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLe
 const dl = $('#dl');
 if (DOWNLOAD) { dl.href = DOWNLOAD; $('#dlnote').textContent = 'A 4.9 MB zip. Unzip it and double-click Take.exe. Windows will say it doesn\'t know the maker, because the app isn\'t signed: choose More info, then Run anyway.'; }
 else { dl.setAttribute('aria-disabled', 'true'); dl.textContent = 'Download link coming here'; $('#dlnote').textContent = 'It will be a 4.9 MB zip for 64-bit Windows. You unzip it and double-click Take.exe. Nothing else to install.'; }
+
+/* ---- who writes: your own sentence and notes, and where each writer sends them ---- */
+let writer = 0, wentAway = false;
+function trip() {
+  const away = writer === 2, moved = away !== wentAway; wentAway = away;
+  const count = ROLES.reduce((a, r) => a + part(r).takes[pick[r]].length, 0), anim = moved ? ' arrive' : '';
+  const said = `<div class="tok${anim}">“${song.prompt}”<small>the sentence you picked</small></div>`;
+  const bands = ROLES.map((r, i) => `var(--${r}) ${i / ROLES.length * 100}% ${(i + 1) / ROLES.length * 100}%`).join(',');
+  const notes = `<div class="tok notes${anim}" style="background:linear-gradient(90deg,${bands})">${count} notes<small>the takes you've picked, ${ROLES.length} parts</small></div>`;
+  const rec = `<div class="tok rec">Your recordings<small>the vocal you'd sing over it</small></div>`;
+  $('#trip').innerHTML = `<div class="home"><h3>This computer</h3>${away ? '' : said + notes}${rec}</div><div class="away"><h3>Google</h3>${away ? said + notes : ''}</div>
+    <p class="trip-say">${away ? 'With Gemini writing, these two go to Google. The recordings never do.' : writer ? 'The model reads the notes where they are. Nothing crosses over.' : 'The composer never needed a connection. Nothing crosses over.'}</p>`;
+}
+$('#writers').addEventListener('click', e => {
+  const b = e.target.closest('[data-writer]'); if (!b) return;
+  writer = +b.dataset.writer;
+  $$('[data-writer]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $$('#writers dt').forEach((dt, i) => { const off = i !== writer; for (let el = dt, k = 0; k < 3 && el; k++, el = el.nextElementSibling) el.classList.toggle('dim', off); });
+  trip();
+});
+
+/* ---- the keyboard answer: eight keys in the song's key, the loop keeps running under them ---- */
+const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], LETTERS = 'asdfghjk';
+let scale = [], scaleOf = '';
+function keyboard() {
+  if (scaleOf === song.key) return; scaleOf = song.key;
+  const [root, mode] = song.key.split(' '), r = 60 + NOTE.indexOf(root) - (NOTE.indexOf(root) > 6 ? 12 : 0);
+  scale = (mode === 'minor' ? [0,2,3,5,7,8,10,12] : [0,2,4,5,7,9,11,12]).map(s => r + s);
+  $('#kb').innerHTML = scale.map((m, i) => `<button data-k="${i}" aria-label="Play ${NOTE[m % 12]}"><b>${NOTE[m % 12]}</b>${LETTERS[i].toUpperCase()}</button>`).join('');
+  $('#kbsay').textContent = `${song.key}, the key of “${song.prompt}”. Click, or press A to K.`;
+}
+function audio() {
+  if (!ctx) { ctx = new AudioContext(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15; out = ctx.createGain(); out.gain.value = .85; out.connect(lim).connect(ctx.destination); }
+  ctx.resume(); return ctx;
+}
+function strike(m, vel = .8) {
+  const c = audio(), t = c.currentTime, f = 440 * 2 ** ((m - 69) / 12), g = c.createGain(), lp = c.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 900 + 2400 * vel;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32 * vel, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
+  [[f, 'triangle', 1], [f * 2, 'sine', .25]].forEach(([fr, type, lv]) => { const o = c.createOscillator(), og = c.createGain(); o.type = type; o.frequency.value = fr; og.gain.value = lv; o.connect(og).connect(lp); o.start(t); o.stop(t + 1.2); });
+  lp.connect(g).connect(out);
+  const k = scale.findIndex(s => s % 12 === m % 12), el = k < 0 ? null : $(`#kb [data-k="${k}"]`);
+  if (el) { el.classList.add('hit'); clearTimeout(el.t); el.t = setTimeout(() => el.classList.remove('hit'), 160); }
+}
+$('#kb').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); strike(scale[+b.dataset.k]); } });
+$('#kb').addEventListener('keydown', e => { const b = e.target.closest('[data-k]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) strike(scale[+b.dataset.k]); } });
+let kbSeen = false;
+new IntersectionObserver(([en]) => kbSeen = en.isIntersecting).observe($('#kb'));
+document.addEventListener('keydown', e => {
+  if (!kbSeen || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const i = LETTERS.indexOf(e.key.toLowerCase()); if (i >= 0) strike(scale[i]);
+});
+if (navigator.requestMIDIAccess) {
+  const mb = $('#midi'); mb.hidden = false;
+  mb.addEventListener('click', async () => {
+    try {
+      const acc = await navigator.requestMIDIAccess(), hear = () => {
+        const ins = [...acc.inputs.values()];
+        ins.forEach(i => i.onmidimessage = ({ data: [s, n, v] }) => { if ((s & 0xf0) === 0x90 && v) strike(n, v / 127); });
+        mb.textContent = ins.length ? `Listening to ${ins[0].name}` : 'No keyboard found. Plug it in, it will be picked up.';
+      };
+      hear(); acc.onstatechange = hear; audio();
+    } catch { mb.textContent = 'The browser said no to MIDI. Allow it and press again.'; }
+  });
+}
+
+/* ---- get it: not on Windows right now? send the link to the PC ---- */
+const plat = navigator.userAgentData?.platform || navigator.platform || '';
+if (DOWNLOAD && !/win/i.test(plat)) {
+  const cp = $('#copy'), url = new URL(DOWNLOAD, location.href).href; cp.hidden = false;
+  $('#dlnote').textContent = 'This device can\'t run it, but your PC can. Copy the link and open it there. ' + $('#dlnote').textContent;
+  cp.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); cp.textContent = 'Copied. Paste it on the PC.'; }
+    catch { cp.replaceWith(Object.assign(document.createElement('p'), { textContent: url })); }
+  });
+}
 
 draw(); show(0);
 }
